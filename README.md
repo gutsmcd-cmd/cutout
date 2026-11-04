@@ -1,5 +1,7 @@
 # きりぬき / Cutout
 
+**Includes offline AI (~71 MB) / オフラインAI内蔵（約71 MB）**
+
 写真の背景を消して、組み合わせる。Remove backgrounds and build new pictures.
 
 - On-device background removal (BRIA RMBG-1.4, 8-bit quantized ONNX, ~44 MB, via transformers.js / onnxruntime-web; WebGPU fp16 when available, WASM otherwise). Downloaded once from Hugging Face, then cached for offline use. Your photos never leave the device.
