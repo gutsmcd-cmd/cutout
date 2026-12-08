@@ -28,8 +28,8 @@ const GRADS: [string, string][] = [['#fbc2eb', '#a6c1ee'], ['#fddb92', '#d1fdff'
 const SOLIDS = ['#ffffff', '#f3efe7', '#111111', '#ffd6e0', '#d6ecff', '#e0f5dc', '#fff3c4', '#e9dcff']
 const ASPECTS: [string, number, number][] = [['1:1', 1080, 1080], ['4:5', 1080, 1350], ['9:16', 1080, 1920], ['16:9', 1920, 1080]]
 
-let ui: Lang = 'ja'
-let t: Dict = dict.ja
+let ui: Lang = 'en'
+let t: Dict = dict.en
 let P: Project | null = null
 let sel: string | null = null
 let penMode = false
