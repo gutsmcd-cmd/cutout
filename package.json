@@ -1,13 +1,13 @@
 {
   "name": "kirinuki",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "きりぬき — offline background remover and layer editor.",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "ORT_FILES=asyncify node scripts/copy-ort.mjs && tsc --noEmit && vite build && node scripts/fetch-models.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

@@ -15,7 +15,7 @@ export const dict = {
     untitled: '無題',
     // cutout
     cutTitle: '切り抜き',
-    dl: 'AIモデルを準備中（初回のみ・約44MB）',
+    dl: 'AIモデルを準備中（初回のみ・44 MB）',
     dlNote: '一度ダウンロードすれば、次からはオフラインで使えます。',
     working: '背景を消しています…',
     fail: 'AIを読み込めませんでした。手動で消すこともできます。',
@@ -96,7 +96,7 @@ export const dict = {
     delQ: 'Delete this project?',
     untitled: 'Untitled',
     cutTitle: 'Cut out',
-    dl: 'Getting the AI model ready (first time only, about 44 MB)',
+    dl: 'Getting the AI model ready (first time only, 44 MB)',
     dlNote: 'After this one download it works offline.',
     working: 'Removing the background…',
     fail: "Couldn't load the AI. You can still erase by hand.",

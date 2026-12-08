@@ -2,6 +2,8 @@ import './style.css'
 import '@fontsource/zen-maru-gothic/700.css'
 import { all, askPersist, del, delPrefix, get, put } from './db'
 import { dict, type Dict, type Lang } from './i18n'
+import { modelCard, CARD_CSS } from './modelui'
+import { cleanup } from './modelstore'
 import { blobToCanvas, openCutout, timings, toBlob, type CutResult } from './cutout'
 
 // ---------- model ----------
@@ -29,6 +31,9 @@ const SOLIDS = ['#ffffff', '#f3efe7', '#111111', '#ffd6e0', '#d6ecff', '#e0f5dc'
 const ASPECTS: [string, number, number][] = [['1:1', 1080, 1080], ['4:5', 1080, 1350], ['9:16', 1080, 1920], ['16:9', 1920, 1080]]
 
 let ui: Lang = 'en'
+document.head.append(Object.assign(document.createElement('style'), { textContent: CARD_CSS }))
+const card = modelCard(() => ui, undefined, () => void cleanup(['kirinuki-model', 'transformers-cache']))
+void cleanup(['kirinuki-model', 'transformers-cache'])
 let t: Dict = dict.en
 let P: Project | null = null
 let sel: string | null = null
@@ -344,7 +349,8 @@ async function renderHome() {
   head.append(el('h1', '', t.app), btn('ghost', t.toggle, () => void setLang(ui === 'ja' ? 'en' : 'ja'), 'lang'))
   const lead = el('p', 'lead', t.lead)
   const main = el('div', 'home')
-  main.append(btn('big primary', t.pick, () => void startFromPhoto(), 'pick'), btn('big', t.blank, () => void startBlank(), 'blank'))
+  main.append(btn('big primary', t.pick, () => void startFromPhoto(), 'pick'), btn('big', t.blank, () => void startBlank(), 'blank'), card.el)
+  card.refresh()
   const list = el('section', 'plist')
   list.append(el('h2', '', t.projects))
   const metas = (await all<Meta>('kv').catch(() => [] as Meta[])).filter((m) => m && (m as Meta).id && 'updated' in m).sort((a, b) => b.updated - a.updated)

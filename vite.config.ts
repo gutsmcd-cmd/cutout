@@ -30,9 +30,9 @@ export default defineConfig({
       includeAssets: ['icons/icon-32.png', 'icons/icon-180.png'],
       manifest: {
         id: MANIFEST_ID,
-        name: 'Cutout',
-        short_name: 'Cutout',
-        description: 'Remove backgrounds and build new pictures.',
+        name: "Cutout",
+        short_name: "Cutout",
+        description: "Remove backgrounds and build new pictures. 写真の背景を消して、組み合わせる。",
         lang: 'en',
         dir: 'ltr',
         start_url: './',
@@ -49,8 +49,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest,woff2,wasm}'],
+        globIgnores: ['models/**', 'assets/*.wasm'],
+        maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [

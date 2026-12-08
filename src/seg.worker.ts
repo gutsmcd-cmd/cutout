@@ -1,51 +1,44 @@
 // Background-removal worker. Runs BRIA RMBG-1.4 fully on-device with transformers.js / onnxruntime-web.
-// Model files come from the Hugging Face CDN once, then are served from the browser cache (offline).
+// Model files are downloaded once from this site (verified, resumable; see modelstore.ts) and work offline.
 import { AutoModel, Tensor, env } from '@huggingface/transformers'
 
 const MODEL = 'briaai/RMBG-1.4'
 const SIZE = 1024
-env.allowLocalModels = false
-env.useBrowserCache = true
+import { ensure as ensureFiles, transformersCache, MODELS_BASE } from './modelstore'
+// Everything comes from this site: model files from the verified model store, the runtime from ./ort/.
+env.allowRemoteModels = false
+env.allowLocalModels = true
+env.localModelPath = MODELS_BASE
+env.useBrowserCache = false
+env.useCustomCache = true
+env.customCache = transformersCache() as never
+;(env.backends.onnx as { wasm: { wasmPaths: string } }).wasm.wasmPaths = new URL('../ort/', self.location.href).href // never the CDN
+;(env.backends.onnx as { wasm: { wasmPaths: string; numThreads: number } }).wasm.numThreads = 1
 
 type Msg = { type: 'run'; bitmap: ImageBitmap } | { type: 'load' }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let modelP: Promise<any> | null = null
 let device = 'wasm'
 
-async function pickDevice(): Promise<{ device: 'webgpu' | 'wasm'; dtype: 'fp16' | 'q8' }> {
-  try {
-    const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu
-    if (gpu) {
-      const a = await gpu.requestAdapter()
-      if (a && a.features.has('shader-f16')) return { device: 'webgpu', dtype: 'fp16' }
-    }
-  } catch {
-    /* fall back */
-  }
-  return { device: 'wasm', dtype: 'q8' }
+async function pickDevice(): Promise<{ device: 'wasm'; dtype: 'q8' }> {
+  return { device: 'wasm', dtype: 'q8' } // the q8 model is the one we ship (44 MB); it runs everywhere
 }
 
 function load() {
   if (modelP) return modelP
   modelP = (async () => {
+    await ensureFiles((p) => postMessage({ type: 'progress', loaded: p.got, total: p.total }))
     const pick = await pickDevice()
     const opts = (d: typeof pick) => ({
       config: { model_type: 'custom' } as never,
       device: d.device,
       dtype: d.dtype,
       progress_callback: (p: { status: string; file?: string; loaded?: number; total?: number }) => {
-        if (p.status === 'progress' && p.file?.endsWith('.onnx'))
-          postMessage({ type: 'progress', loaded: p.loaded ?? 0, total: p.total ?? 0 })
+        void p
       },
     })
-    try {
-      device = pick.device
-      return await AutoModel.from_pretrained(MODEL, opts(pick))
-    } catch (e) {
-      if (pick.device === 'wasm') throw e
-      device = 'wasm'
-      return await AutoModel.from_pretrained(MODEL, opts({ device: 'wasm', dtype: 'q8' }))
-    }
+    device = pick.device
+    return await AutoModel.from_pretrained(MODEL, opts(pick))
   })()
   modelP.catch(() => (modelP = null))
   return modelP
