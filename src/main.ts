@@ -831,7 +831,7 @@ function exportSheet() {
     const pb = btn('chip on', t.png, () => { type = 'png'; pb.classList.add('on'); jb.classList.remove('on') }, 'fmt-png')
     const jb = btn('chip', t.jpg, () => { type = 'jpg'; jb.classList.add('on'); pb.classList.remove('on') }, 'fmt-jpg')
     r.append(pb, jb)
-    const name = () => `kirinuki-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${type}`
+    const name = () => `cutout-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.${type}`
     const a = el('div', 'row')
     a.append(btn('big primary', t.save, async () => {
       const b = await exportBlob(type)
